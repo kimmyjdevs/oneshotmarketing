@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { MAX_PAGES } from '@/lib/config'
 
 type Step = 1 | 2 | 3
-type ScopeAnswer = 'up-to-five' | 'more-than-five'
+type ScopeAnswer = 'within-limit' | 'over-limit'
 type Integration =
   | 'booking'
   | 'crm'
@@ -98,8 +100,8 @@ export function QualifyForm() {
 
       {step === 2 && (
         <StepScope
-          onUpToFive={() => { setAnswers((a) => ({ ...a, scope: 'up-to-five' })); setStep(3) }}
-          onMoreThanFive={() => { setAnswers((a) => ({ ...a, scope: 'more-than-five' })); goNonQualify('scope') }}
+          onWithinLimit={() => { setAnswers((a) => ({ ...a, scope: 'within-limit' })); setStep(3) }}
+          onOverLimit={() => { setAnswers((a) => ({ ...a, scope: 'over-limit' })); goNonQualify('scope') }}
         />
       )}
 
@@ -144,11 +146,11 @@ function StepBudget({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
 }
 
 function StepScope({
-  onUpToFive,
-  onMoreThanFive,
+  onWithinLimit,
+  onOverLimit,
 }: {
-  onUpToFive: () => void
-  onMoreThanFive: () => void
+  onWithinLimit: () => void
+  onOverLimit: () => void
 }) {
   return (
     <div className="space-y-8">
@@ -158,19 +160,19 @@ function StepScope({
           How many pages do you need?
         </h2>
         <p className="text-muted text-[14px] mt-3 leading-relaxed">
-          Our one-week build covers up to five pages: homepage, services, about, contact, plus
-          your choice of a gallery or blog.
+          Our one-week build covers up to {MAX_PAGES} pages — your homepage, plus your choice of
+          about, services, gallery, or contact.
         </p>
       </div>
       <div className="flex flex-col gap-4">
         <ChoiceCard
-          label="Up to five pages — that's all I need"
-          onClick={onUpToFive}
+          label={`Up to ${MAX_PAGES} pages — that's all I need`}
+          onClick={onWithinLimit}
           className="text-left px-6 py-5 h-auto"
         />
         <ChoiceCard
-          label="More than five pages"
-          onClick={onMoreThanFive}
+          label={`More than ${MAX_PAGES} pages`}
+          onClick={onOverLimit}
           className="text-left px-6 py-5 h-auto"
         />
       </div>
@@ -299,7 +301,7 @@ function NonQualifyPanel({
     },
     scope: {
       heading: "Sounds Like a Bigger Build",
-      body: "More than five pages isn't necessarily complicated — it might just be duplicating a template for each team member or location. We'd love to scope it properly before giving you a number.",
+      body: `More than ${MAX_PAGES} pages isn't necessarily complicated — it might just be duplicating a template for each team member or location. We'd love to scope it properly before giving you a number.`,
     },
     complexity: {
       heading: "Let's Scope This Properly",
@@ -312,7 +314,7 @@ function NonQualifyPanel({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSubmitting(true)
-    const reasonLabel = { budget: 'Budget', scope: 'Scope — More than 5 pages', complexity: 'Complexity — Integrations needed' }[reason]
+    const reasonLabel = { budget: 'Budget', scope: `Scope — More than ${MAX_PAGES} pages`, complexity: 'Complexity — Integrations needed' }[reason]
     await fetch('/api/lead', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -341,6 +343,14 @@ function NonQualifyPanel({
           {msg.heading}
         </h2>
         <p className="text-muted text-[15px] leading-relaxed">{msg.body}</p>
+        {(reason === 'scope' || reason === 'complexity') && (
+          <Link
+            href="/services#bespoke-websites"
+            className="inline-block mt-4 font-mono text-[11px] text-accent tracking-wider hover:underline"
+          >
+            Sounds like you need something more custom — here's how we handle that →
+          </Link>
+        )}
       </div>
 
       <div>

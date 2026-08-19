@@ -1,4 +1,5 @@
 import Stripe from 'stripe'
+import { MAX_PAGES } from './config'
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16',
@@ -11,7 +12,7 @@ export const STRIPE_LINE_ITEMS = {
       product_data: {
         name: 'Website in a Week — One Shot Marketing',
         description:
-          'Up to 5 pages, SEO copywriting, contact form, admin panel, Netlify hosting, 2 revisions. Launch-ready in 7 days.',
+          `Up to ${MAX_PAGES} pages, SEO copywriting, contact form, admin panel, Netlify hosting, 2 revisions. Launch-ready in 7 days.`,
       },
       unit_amount: 99700,
     },

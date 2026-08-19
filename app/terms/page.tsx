@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
+import { MAX_PAGES } from '@/lib/config'
 
 export const metadata: Metadata = {
   title: 'Terms | One Shot Marketing',
@@ -29,7 +30,7 @@ export default function TermsPage() {
             },
             {
               title: 'Integrations and Additional Pages',
-              body: 'The "Website in a Week" product covers up to five pages with a standard contact form. Booking systems, CRM integrations, payment processing, API connections, and additional pages are not included and will be scoped and quoted separately.',
+              body: `The "Website in a Week" product covers up to ${MAX_PAGES} pages with a standard contact form. Booking systems, CRM integrations, payment processing, API connections, and additional pages are not included and will be scoped and quoted separately.`,
             },
             {
               title: 'Refunds',

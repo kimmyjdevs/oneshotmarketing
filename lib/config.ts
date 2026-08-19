@@ -1,3 +1,5 @@
+export const MAX_PAGES = 3
+
 export const PRICING = {
   base: 997,
   addons: {
@@ -112,6 +114,14 @@ export const FAQ_ITEMS = [
     a: "We'll set your business name in a bold title font until you provide one. No problem.",
   },
   {
+    q: 'Who owns the finished website?',
+    a: 'You do — outright. Content, code, and domain (if we register it for you). No lock-in, no ongoing fee to us unless you want continued help.',
+  },
+  {
+    q: 'What happens with my domain?',
+    a: `Bring your own domain and we'll connect it, or we'll register one for you for $${PRICING.addons.domain.price} AUD (two years, DNS and security included).`,
+  },
+  {
     q: 'Can I make edits myself after launch?',
     a: 'Yes. Every build includes a custom admin panel where you can update text, photos, services, and contact details anytime.',
   },
@@ -120,8 +130,8 @@ export const FAQ_ITEMS = [
     a: 'Two revisions are included. Small word changes are always fine. Bigger changes beyond two rounds are a quick conversation and may incur a fee.',
   },
   {
-    q: 'What about booking systems or integrations?',
-    a: "That's custom work and may not fit the one-week timeline. Tell us in the qualifying form and we'll talk it through.",
+    q: `What if I need more than ${MAX_PAGES} pages, or booking systems and integrations?`,
+    a: "That's a bespoke build rather than Website in a Week — tell us in the qualifying form and we'll route you to a proper conversation instead of a rushed quote.",
   },
   {
     q: "What if I'm slow getting back to you with revisions?",
@@ -134,7 +144,7 @@ export const FAQ_ITEMS = [
 ] as const
 
 export const INCLUSIONS = [
-  'Up to five pages: homepage, services, about, contact, plus your choice of gallery or blog',
+  `Up to ${MAX_PAGES} pages: your homepage, plus your choice of about, services, gallery, or contact`,
   'Professional SEO-optimised copywriting — written for you, or your existing copy reworked',
   'Contact form wired directly to your inbox, with a backup capture on our end',
   'Custom admin panel so you can edit content, photos, and details yourself',
