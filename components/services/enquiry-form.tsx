@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { SERVICE_NAMES } from '@/lib/services'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/pixel'
 
 interface EnquiryFormProps {
   defaultService?: string
@@ -36,6 +37,7 @@ export function EnquiryForm({ defaultService }: EnquiryFormProps) {
         body: JSON.stringify(form),
       })
       if (res.ok) {
+        track('Lead', { content_name: `Services enquiry — ${form.service || 'General'}` })
         setSubmitted(true)
       } else {
         setError('Something went wrong. Email us directly at hello@oneshotmarketing.com.au')

@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { MAX_PAGES } from '@/lib/config'
+import { track } from '@/lib/pixel'
 
 type Step = 1 | 2 | 3
 type ScopeAnswer = 'within-limit' | 'over-limit'
@@ -292,6 +293,7 @@ function NonQualifyPanel({
   const [consent, setConsent] = useState<boolean | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
 
   const messages: Record<NonQualifyReason, { heading: string; body: string }> = {
@@ -315,13 +317,21 @@ function NonQualifyPanel({
     e.preventDefault()
     setSubmitting(true)
     const reasonLabel = { budget: 'Budget', scope: `Scope — More than ${MAX_PAGES} pages`, complexity: 'Complexity — Integrations needed' }[reason]
-    await fetch('/api/lead', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, reason: reasonLabel, answers }),
-    })
-    setSubmitted(true)
-    setSubmitting(false)
+    setError('')
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, reason: reasonLabel, answers }),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      track('Lead', { content_name: `Non-qualify — ${reasonLabel}` })
+      setSubmitted(true)
+    } catch {
+      setError('Something went wrong. Please try again, or use the email at the bottom of this page.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (submitted) {
@@ -330,7 +340,7 @@ function NonQualifyPanel({
         <span className="font-mono text-[11px] text-accent tracking-widest uppercase">Received</span>
         <h2 className="font-display text-heading text-2xl font-semibold">We'll be in touch soon.</h2>
         <p className="text-muted text-[15px] leading-relaxed">
-          We'll reach out to hello@oneshotmarketing.com.au within 24 hours.
+          We'll reach out to you at {form.email} within 24 hours.
         </p>
       </div>
     )
@@ -399,6 +409,7 @@ function NonQualifyPanel({
               placeholder="Tell us what you're after..."
             />
           </div>
+          {error && <p className="text-red-400 text-[13px]">{error}</p>}
           <Button type="submit" className="w-full py-4 text-base" disabled={submitting}>
             {submitting ? 'Sending...' : 'Send →'}
           </Button>

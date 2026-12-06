@@ -6,6 +6,7 @@ import {
   orderConfirmationHtml,
   adminOrderHtml,
 } from '@/lib/email'
+import { sendCapiPurchase } from '@/lib/meta-capi'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,6 +42,12 @@ export async function POST(req: NextRequest) {
     }
 
     await Promise.all([
+      sendCapiPurchase({
+        eventId: session.id,
+        email: customerEmail || undefined,
+        value: total / 100,
+        eventSourceUrl: `${process.env.NEXT_PUBLIC_BASE_URL ?? 'https://oneshotmarketing.com.au'}/payment-success`,
+      }),
       sendAdminNotification(
         `New Order — Website in a Week — ${customerEmail}`,
         adminOrderHtml(emailData)
