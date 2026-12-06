@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Playfair_Display, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import { MetaPixel } from '@/components/meta-pixel'
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -57,7 +58,10 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${inter.variable} ${jetbrains.variable}`}
     >
-      <body className="font-body">{children}</body>
+      <body className="font-body">
+        {children}
+        <MetaPixel />
+      </body>
     </html>
   )
 }

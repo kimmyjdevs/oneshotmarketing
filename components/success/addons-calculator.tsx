@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PRICING, type AddonId } from '@/lib/config'
 import { cn } from '@/lib/utils'
+import { track } from '@/lib/pixel'
 
 export function AddonsCalculator() {
   const [domain, setDomain] = useState(false)
@@ -28,6 +29,12 @@ export function AddonsCalculator() {
   async function handleCheckout() {
     setLoading(true)
     setError('')
+    track('InitiateCheckout', {
+      value: total,
+      currency: 'AUD',
+      content_ids: ['website-in-a-week', ...selectedAddonIds],
+      num_items: 1 + selectedAddonIds.length,
+    })
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',

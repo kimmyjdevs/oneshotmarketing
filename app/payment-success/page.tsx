@@ -2,6 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
+import { TrackOnMount } from '@/components/track-on-mount'
+import { stripe } from '@/lib/stripe'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Payment Confirmed | One Shot Marketing',
@@ -17,10 +21,33 @@ const TIMELINE = [
   { day: 'Day 7', desc: 'Your website is launch-ready.' },
 ]
 
-export default function PaymentSuccessPage() {
+async function getPaidSession(sessionId?: string) {
+  if (!sessionId) return null
+  try {
+    const s = await stripe.checkout.sessions.retrieve(sessionId)
+    if (s.payment_status !== 'paid') return null
+    return { id: s.id, value: (s.amount_total ?? 0) / 100 }
+  } catch {
+    return null
+  }
+}
+
+export default async function PaymentSuccessPage({
+  searchParams,
+}: {
+  searchParams: { session_id?: string }
+}) {
+  const paid = await getPaidSession(searchParams.session_id)
   return (
     <>
       <Nav />
+      {paid && (
+        <TrackOnMount
+          event="Purchase"
+          params={{ value: paid.value, currency: 'AUD', content_ids: ['website-in-a-week'] }}
+          eventId={paid.id}
+        />
+      )}
       <main className="min-h-screen pt-28 pb-20">
         <div className="max-w-3xl mx-auto px-6 text-center">
 

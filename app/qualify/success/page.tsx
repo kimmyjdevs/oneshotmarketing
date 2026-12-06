@@ -3,6 +3,7 @@ import { Nav } from '@/components/nav'
 import { Footer } from '@/components/footer'
 import { AddonsCalculator } from '@/components/success/addons-calculator'
 import { INCLUSIONS } from '@/lib/config'
+import { TrackOnMount } from '@/components/track-on-mount'
 
 export const metadata: Metadata = {
   title: 'You Qualify | One Shot Marketing',
@@ -14,6 +15,10 @@ export default function SuccessPage() {
   return (
     <>
       <Nav />
+      <TrackOnMount
+        event="ViewContent"
+        params={{ content_name: 'Website in a Week offer', content_ids: ['website-in-a-week'], value: 997, currency: 'AUD' }}
+      />
       <main className="min-h-screen pt-28 pb-20">
         <div className="max-w-6xl mx-auto px-6">
 
